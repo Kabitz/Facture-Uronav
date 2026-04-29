@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Facture UROIMAGE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --hunter-dark: #2d4a3a;
+    --hunter-mid: #3d6b4f;
+    --hunter-tint: #f3f6f3;
+    --hunter-border: #c8d3cb;
+    --hunter-border-soft: #dde4df;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #eef2ee;
+    color: #1f2e25;
+    -webkit-font-smoothing: antialiased;
+    padding: 40px 16px;
+  }
+  .font-display { font-family: 'Cormorant Garamond', 'Times New Roman', serif; }
+
+  /* Toolbar */
+  .toolbar {
+    max-width: 1024px;
+    margin: 0 auto 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .toolbar-info {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--hunter-mid);
+  }
+  .toolbar-info .hint {
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: 11px;
+  }
+  .btn-print {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: var(--hunter-dark);
+    color: white;
+    border: none;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn-print:hover { opacity: 0.9; }
+
+  /* Cards */
+  .card {
+    max-width: 1024px;
+    margin: 0 auto 32px;
+    background: white;
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+    padding: 48px;
+  }
+
+  /* Editable inputs styled to look like text */
+  input, textarea {
+    background: transparent;
+    border: none;
+    outline: none;
+    font: inherit;
+    color: inherit;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    font-family: inherit;
+  }
+  input:hover, textarea:hover { background: rgba(45, 74, 58, 0.04); }
+  input:focus, textarea:focus {
+    background: rgba(45, 74, 58, 0.08);
+    box-shadow: inset 0 -1px 0 var(--hunter-dark);
+  }
+  textarea { resize: none; overflow: hidden; }
+  .num-input { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Title row */
+  .title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 16px;
+    margin-bottom: 32px;
+    border-bottom: 2px solid var(--hunter-dark);
+  }
+  .title-row input.title-input {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--hunter-dark);
+    letter-spacing: -0.02em;
+    flex: 1;
+  }
+  .date-block {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    color: var(--hunter-dark);
+  }
+  .date-block .lbl {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--hunter-mid);
+  }
+  .date-block input { font-size: 14px; font-weight: 500; width: auto; }
+
+  /* Two-column box */
+  .parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--hunter-dark);
+    margin-bottom: 24px;
+  }
+  .party {
+    padding: 24px;
+  }
+  .party.left { border-right: 1px solid var(--hunter-dark); }
+  .party-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-weight: 700;
+    color: var(--hunter-dark);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--hunter-border);
+  }
+  .party input.party-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-style: italic;
+    font-weight: 600;
+    color: var(--hunter-dark);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .party-details {
+    font-size: 14px;
+    font-style: italic;
+    color: #3a4a40;
+    line-height: 1.6;
+  }
+  .party-details > * { display: block; }
+  .party-details .email input {
+    text-decoration: underline;
+    color: var(--hunter-mid);
+  }
+
+  /* Banking strip */
+  .bank {
+    border: 1px solid var(--hunter-dark);
+    background: var(--hunter-tint);
+    padding: 16px 24px;
+    margin-bottom: 32px;
+  }
+  .bank-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    color: var(--hunter-dark);
+    font-size: 14px;
+  }
+  .bank-grid .lbl {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--hunter-mid);
+    margin-bottom: 4px;
+  }
+  .bank-grid .iban-input {
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .bank-grid .holder { font-weight: 500; }
+
+  /* Items table */
+  .items {
+    border: 1px solid var(--hunter-dark);
+  }
+  .items-header {
+    display: grid;
+    grid-template-columns: 1fr 7fr 2fr 2fr;
+    background: var(--hunter-dark);
+    color: white;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-weight: 600;
+  }
+  .items-header > div {
+    padding: 12px 16px;
+    border-right: 1px solid rgba(255,255,255,0.15);
+  }
+  .items-header > div:last-child { border-right: none; }
+  .items-header .right { text-align: right; }
+
+  .item-row {
+    display: grid;
+    grid-template-columns: 1fr 7fr 2fr 2fr;
+    font-size: 14px;
+    color: #1f2e25;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .item-row:not(:last-of-type) {
+    border-bottom: 1px solid var(--hunter-border-soft);
+  }
+  .item-row:hover { background: var(--hunter-tint); }
+  .item-row > div {
+    padding: 12px 16px;
+    border-right: 1px solid var(--hunter-border-soft);
+    position: relative;
+  }
+  .item-row > div:last-child { border-right: none; }
+  .item-row .qty input { font-weight: 500; }
+  .item-row .total {
+    text-align: right;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--hunter-dark);
+  }
+  .delete-btn {
+    position: absolute;
+    left: -28px;
+    top: 14px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--hunter-mid);
+    opacity: 0;
+    transition: opacity 0.15s;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1;
+  }
+  .item-row:hover .delete-btn { opacity: 1; }
+  .delete-btn:hover { color: #b91c1c; }
+
+  /* Summary rows */
+  .sum-row {
+    display: grid;
+    grid-template-columns: 8fr 2fr 2fr;
+    font-size: 14px;
+  }
+  .sum-row.subtotal { border-top: 1px solid var(--hunter-dark); }
+  .sum-row.taxes { border-top: 1px solid var(--hunter-border-soft); }
+  .sum-row > div {
+    padding: 12px 16px;
+    border-right: 1px solid var(--hunter-border-soft);
+  }
+  .sum-row > div:last-child { border-right: none; }
+  .sum-row .label {
+    text-align: right;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--hunter-dark);
+  }
+  .sum-row .value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--hunter-dark);
+  }
+  .sum-row .value.italic { font-style: italic; color: var(--hunter-mid); }
+
+  .total-row {
+    display: grid;
+    grid-template-columns: 8fr 2fr 2fr;
+    background: var(--hunter-dark);
+    color: white;
+  }
+  .total-row > div { padding: 16px; }
+  .total-row .label {
+    text-align: right;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+  }
+  .total-row .value {
+    text-align: right;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .add-btn {
+    margin-top: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--hunter-dark);
+    padding: 0;
+    transition: opacity 0.15s;
+  }
+  .add-btn:hover { opacity: 0.7; }
+
+  /* Page 2 - QR */
+  .page2-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 16px;
+    margin-bottom: 40px;
+    border-bottom: 2px solid var(--hunter-dark);
+  }
+  .page2-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--hunter-dark);
+    letter-spacing: -0.02em;
+  }
+  .page2-tag {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--hunter-mid);
+  }
+
+  .dropzone {
+    position: relative;
+    min-height: 500px;
+    border: 2px dashed var(--hunter-border);
+    background: var(--hunter-tint);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .dropzone.has-image {
+    border: 1px solid var(--hunter-border-soft);
+    background: white;
+  }
+  .dropzone.dragover {
+    background: #e3ebe5;
+    border-color: var(--hunter-dark);
+  }
+  .dropzone img {
+    width: 100%;
+    height: auto;
+    max-height: 900px;
+    object-fit: contain;
+    display: block;
+  }
+  .dropzone .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 96px 32px;
+    text-align: center;
+  }
+  .empty-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--hunter-dark);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    font-size: 28px;
+  }
+  .empty-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--hunter-dark);
+    margin-bottom: 8px;
+  }
+  .empty-sub {
+    font-size: 14px;
+    color: var(--hunter-mid);
+    margin-bottom: 32px;
+    max-width: 460px;
+  }
+  .empty-actions {
+    display: flex;
+    gap: 12px;
+  }
+  .btn-primary, .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: opacity 0.15s, background 0.15s;
+    border: none;
+  }
+  .btn-primary {
+    background: var(--hunter-dark);
+    color: white;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary {
+    background: white;
+    color: var(--hunter-dark);
+    border: 1px solid var(--hunter-dark);
+  }
+  .btn-secondary:hover { background: var(--hunter-tint); }
+  .empty-formats {
+    margin-top: 32px;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--hunter-mid);
+  }
+  .remove-x {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    background: white;
+    border: 1px solid var(--hunter-border);
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--hunter-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    font-size: 16px;
+    line-height: 1;
+    transition: background 0.15s;
+  }
+  .remove-x:hover { background: #fef2f2; }
+
+  .replace-bar {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .replace-link {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--hunter-dark);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.15s;
+    padding: 0;
+  }
+  .replace-link:hover { opacity: 0.7; }
+
+  /* Print */
+  @media print {
+    body { background: white; padding: 0; }
+    .no-print { display: none !important; }
+    .card {
+      box-shadow: none !important;
+      margin: 0 !important;
+      max-width: none;
+      padding: 32px;
+    }
+    .page-break { page-break-before: always; break-before: page; }
+    .item-row:hover { background: transparent; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Toolbar -->
+<div class="toolbar no-print">
+  <div class="toolbar-info">
+    Facture · Mode édition · <span class="hint">Astuce : Ctrl+V (Cmd+V) pour coller une image QR</span>
+  </div>
+  <button class="btn-print" onclick="window.print()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+    Imprimer / PDF
+  </button>
+</div>
+
+<!-- PAGE 1: INVOICE -->
+<div class="card">
+  <div class="title-row">
+    <input class="title-input" id="title" value="Facture UROIMAGE" />
+    <div class="date-block">
+      <span class="lbl">Date :</span>
+      <input type="date" id="issueDate" value="2026-04-28" />
+    </div>
+  </div>
+
+  <div class="parties">
+    <div class="party left">
+      <div class="party-label">Facturé par :</div>
+      <input class="party-name" data-from="header" value="Centre de Reference Philips URONAV Genève" />
+      <div class="party-details">
+        <input data-from="contact" value="Dr. Martina Martins Favre" />
+        <input data-from="line1" value="Clinique La Colline" />
+        <input data-from="line2" value="Avenue Beau-Séjour n.6, 1206 Genève, Suisse" />
+        <input data-from="phone" value="Tel. +41 79 562 83 90" />
+        <span class="email"><input data-from="email" value="martinamartins@hotmail.com" /></span>
+      </div>
+    </div>
+    <div class="party">
+      <div class="party-label">Facturé à :</div>
+      <input class="party-name" data-to="header" value="Uromedical" />
+      <div class="party-details">
+        <input data-to="contact" value="Dr. Queruel" />
+        <input data-to="title" value="Spécialiste en Urologie" />
+        <input data-to="line1" value="Avenue du Premier-Mars 33" />
+        <input data-to="line2" value="2000 Neuchâtel" />
+        <input data-to="phone" value="Tel. 032 / 721.19.40" />
+        <span class="email"><input data-to="email" value="uromedical@hin.ch" /></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bank">
+    <div class="bank-grid">
+      <div>
+        <div class="lbl">Titulaire</div>
+        <input class="holder" data-bank="holder" value="Martina Sparano Martins" />
+      </div>
+      <div>
+        <div class="lbl">IBAN</div>
+        <input class="iban-input" data-bank="iban" value="CH15 0026 5265 6224 2440 D" />
+      </div>
+      <div>
+        <div class="lbl">Clearing</div>
+        <input data-bank="clearing" value="265 UBS SA" />
+      </div>
+    </div>
+  </div>
+
+  <div class="items">
+    <div class="items-header">
+      <div>Qté</div>
+      <div>Description</div>
+      <div class="right">Prix unitaire</div>
+      <div class="right">Total de la ligne</div>
+    </div>
+    <div id="itemRows"></div>
+
+    <div class="sum-row subtotal">
+      <div></div>
+      <div class="label">Sous-total</div>
+      <div class="value" id="subtotalCell">0.00</div>
+    </div>
+    <div class="sum-row taxes">
+      <div></div>
+      <div class="label">Taxes ventes</div>
+      <div class="value italic">Inclus</div>
+    </div>
+    <div class="total-row">
+      <div></div>
+      <div class="label">Total</div>
+      <div class="value" id="totalCell">CHF 0.00</div>
+    </div>
+  </div>
+
+  <button class="add-btn no-print" id="addBtn">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    Ajouter une ligne
+  </button>
+</div>
+
+<!-- PAGE 2: QR -->
+<div class="card page-break">
+  <div class="page2-header">
+    <div class="page2-title">Bulletin de versement</div>
+    <div class="page2-tag">QR-Facture</div>
+  </div>
+
+  <div class="dropzone" id="dropzone">
+    <div class="empty no-print" id="emptyState">
+      <div class="empty-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>
+      </div>
+      <div class="empty-title">Ajoutez le QR-Facture</div>
+      <div class="empty-sub">Collez (Ctrl+V / Cmd+V), glissez-déposez, ou téléchargez l'image du bulletin de versement</div>
+      <div class="empty-actions">
+        <button class="btn-primary" id="pasteBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>
+          Coller du presse-papiers
+        </button>
+        <button class="btn-secondary" id="uploadBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          Télécharger une image
+        </button>
+      </div>
+      <div class="empty-formats">Formats acceptés : PNG, JPG, GIF, WebP, SVG</div>
+    </div>
+  </div>
+
+  <div class="replace-bar no-print" id="replaceBar" style="display:none;">
+    <button class="replace-link" id="replaceBtn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+      Remplacer l'image
+    </button>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*" style="display:none;" />
+</div>
+
+<script>
+  // ---- State ----
+  let items = [
+    { id: 1, qty: 8, description: "Location URONAV - biopsie du 24 Avril 2026", rate: 150.00 },
+    { id: 2, qty: 8, description: "UroNav Sensor Assy, BK Flex Focus with 8808e", rate: 30.46 },
+    { id: 3, qty: 8, description: "Aiguille biopsie MC1825", rate: 49.54 },
+    { id: 4, qty: 8, description: "Grille de biopsie stérile", rate: 52.23 },
+  ];
+
+  // ---- Formatting ----
+  const fmt = (n) => new Intl.NumberFormat("de-CH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(n || 0).replace(/\u00A0/g, "'");
+
+  // ---- Render items ----
+  const itemRowsEl = document.getElementById("itemRows");
+
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function renderItems() {
+    itemRowsEl.innerHTML = items.map(item => `
+      <div class="item-row" data-id="${item.id}">
+        <div class="qty">
+          <button class="delete-btn no-print" data-action="delete" data-id="${item.id}" title="Supprimer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg>
+          </button>
+          <input type="number" min="0" class="num-input" style="text-align:left;" data-field="qty" data-id="${item.id}" value="${item.qty}" />
+        </div>
+        <div>
+          <textarea data-field="description" data-id="${item.id}" rows="1">${escapeHtml(item.description)}</textarea>
+        </div>
+        <div>
+          <input type="number" step="0.01" min="0" class="num-input" data-field="rate" data-id="${item.id}" value="${item.rate}" />
+        </div>
+        <div class="total">${fmt(item.qty * item.rate)}</div>
+      </div>
+    `).join("");
+
+    // Auto-size textareas
+    itemRowsEl.querySelectorAll("textarea").forEach(autoSize);
+  }
+
+  function autoSize(ta) {
+    ta.style.height = "auto";
+    ta.style.height = (ta.scrollHeight) + "px";
+  }
+
+  function recalc() {
+    const subtotal = items.reduce((s, i) => s + (Number(i.qty) || 0) * (Number(i.rate) || 0), 0);
+    document.getElementById("subtotalCell").textContent = fmt(subtotal);
+    document.getElementById("totalCell").textContent = "CHF " + fmt(subtotal);
+    items.forEach(i => {
+      const row = itemRowsEl.querySelector(`.item-row[data-id="${i.id}"] .total`);
+      if (row) row.textContent = fmt((Number(i.qty) || 0) * (Number(i.rate) || 0));
+    });
+  }
+
+  // ---- Event delegation on item rows ----
+  itemRowsEl.addEventListener("input", (e) => {
+    const t = e.target;
+    const id = Number(t.dataset.id);
+    const field = t.dataset.field;
+    if (!id || !field) return;
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    if (field === "qty" || field === "rate") {
+      item[field] = parseFloat(t.value) || 0;
+    } else {
+      item[field] = t.value;
+    }
+    if (t.tagName === "TEXTAREA") autoSize(t);
+    recalc();
+  });
+
+  itemRowsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest('[data-action="delete"]');
+    if (!btn) return;
+    const id = Number(btn.dataset.id);
+    items = items.filter(i => i.id !== id);
+    renderItems();
+    recalc();
+  });
+
+  document.getElementById("addBtn").addEventListener("click", () => {
+    const newId = Math.max(0, ...items.map(i => i.id)) + 1;
+    items.push({ id: newId, qty: 1, description: "", rate: 0 });
+    renderItems();
+    recalc();
+  });
+
+  // ---- Initial render ----
+  renderItems();
+  recalc();
+
+  // ---- QR image handling ----
+  const dropzone = document.getElementById("dropzone");
+  const emptyState = document.getElementById("emptyState");
+  const fileInput = document.getElementById("fileInput");
+  const uploadBtn = document.getElementById("uploadBtn");
+  const pasteBtn = document.getElementById("pasteBtn");
+  const replaceBar = document.getElementById("replaceBar");
+  const replaceBtn = document.getElementById("replaceBtn");
+
+  function setImage(dataUrl) {
+    // Remove existing image and X if present
+    dropzone.querySelectorAll("img, .remove-x").forEach(el => el.remove());
+
+    const img = document.createElement("img");
+    img.src = dataUrl;
+    img.alt = "QR Code de paiement";
+    dropzone.appendChild(img);
+
+    const x = document.createElement("button");
+    x.className = "remove-x no-print";
+    x.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+    x.title = "Retirer l'image";
+    x.addEventListener("click", clearImage);
+    dropzone.appendChild(x);
+
+    dropzone.classList.add("has-image");
+    emptyState.style.display = "none";
+    replaceBar.style.display = "flex";
+  }
+
+  function clearImage() {
+    dropzone.querySelectorAll("img, .remove-x").forEach(el => el.remove());
+    dropzone.classList.remove("has-image");
+    emptyState.style.display = "flex";
+    replaceBar.style.display = "none";
+  }
+
+  function handleFile(file) {
+    if (!file || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = (e) => setImage(e.target.result);
+    reader.readAsDataURL(file);
+  }
+
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) handleFile(file);
+    fileInput.value = "";
+  });
+
+  uploadBtn.addEventListener("click", () => fileInput.click());
+  replaceBtn.addEventListener("click", () => fileInput.click());
+
+  pasteBtn.addEventListener("click", async () => {
+    try {
+      const items = await navigator.clipboard.read();
+      for (const it of items) {
+        for (const type of it.types) {
+          if (type.startsWith("image/")) {
+            const blob = await it.getType(type);
+            handleFile(blob);
+            return;
+          }
+        }
+      }
+      alert("Aucune image trouvée dans le presse-papiers. Copiez d'abord une image.");
+    } catch (err) {
+      alert("Impossible d'accéder au presse-papiers. Utilisez Ctrl+V (Cmd+V) directement, ou téléchargez le fichier.");
+    }
+  });
+
+  // Drag & drop
+  ["dragenter", "dragover"].forEach(ev =>
+    dropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.add("dragover");
+    })
+  );
+  ["dragleave", "drop"].forEach(ev =>
+    dropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.remove("dragover");
+    })
+  );
+  dropzone.addEventListener("drop", (e) => {
+    const file = e.dataTransfer.files?.[0];
+    if (file) handleFile(file);
+  });
+
+  // Global paste — works anywhere on the page
+  document.addEventListener("paste", (e) => {
+    const clipItems = e.clipboardData?.items;
+    if (!clipItems) return;
+    for (const it of clipItems) {
+      if (it.type.startsWith("image/")) {
+        const file = it.getAsFile();
+        if (file) {
+          handleFile(file);
+          e.preventDefault();
+          return;
+        }
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
